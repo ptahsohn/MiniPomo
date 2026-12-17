@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-use tauri::path::BaseDirectory;
 use tauri::{
     image::Image,
     tray::TrayIconBuilder,
@@ -12,6 +10,9 @@ use base64::engine::general_purpose;
 use base64::Engine;
 
 pub const TRAY_ID: &str = "main";
+
+/// The MiniPomo menu bar glyph: black on transparent, used as a template image.
+const TRAY_GLYPH_PNG: &[u8] = include_bytes!("../icons/tray.png");
 
 /// The MiniPomo glyph shown in the menu bar when the progress ring isn't.
 /// It is a template image, so macOS tints it to match the menu bar.
@@ -57,12 +58,9 @@ impl MiniPomoTray for App {
      * panel (see popover.rs), which has Open window and Quit in it.
      */
     fn set_minipomo_system_tray(&self) {
-        let icon_path: PathBuf = self
-            .path()
-            .resolve("icons/tray.png", BaseDirectory::Resource)
-            .expect("failed to resolve icon path; this should not happen as it is an internal file");
-
-        let icon = Image::from_path(&icon_path).expect("failed to load tray icon image");
+        // Built into the binary, so the menu bar never depends on a resource
+        // file being copied next to it (it wasn't under `tauri dev`).
+        let icon = Image::from_bytes(TRAY_GLYPH_PNG).expect("embedded tray glyph is a valid PNG");
         let _ = PLAIN_ICON.set(icon.clone());
 
         if let Err(e) = popover::create(self.handle()) {
@@ -110,5 +108,16 @@ pub fn restore_icon<R: Runtime>(app: &tauri::AppHandle<R>) {
 pub fn set_tray_title<R: Runtime>(app: &tauri::AppHandle<R>, text: Option<&str>) {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         let _ = tray.set_title(text);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tray_glyph_decodes() {
+        let icon = Image::from_bytes(TRAY_GLYPH_PNG).expect("tray glyph should decode");
+        assert_eq!((icon.width(), icon.height()), (44, 44));
     }
 }
