@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MiniPomo",
+  "version": "1.11.0",
+  "identifier": "com.ptahsohn.minipomo",
+  "build": {
+    "beforeBuildCommand": "yarn run tauri:updateversion && yarn build",
+    "beforeDevCommand": "yarn dev:tauri",
+    "devUrl": "http://localhost:3000",
+    "frontendDist": "../renderer/build"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "MiniPomo",
+        "width": 340,
+        "height": 502,
+        "fullscreen": false,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob:",
+        "media-src": "'self' data: blob:",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost"
+      },
+      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:3000 http://localhost:3000 ipc: http://ipc.localhost"
+    },
+    "macOSPrivateApi": true
+  },
+  "bundle": {
+    "active": true,
+    "category": "Productivity",
+    "copyright": "Copyright © 2024 Roldan Montilla Jr; changes © MiniPomo contributors",
+    "publisher": "MiniPomo",
+    "shortDescription": "Pomodoro timer for the Mac",
+    "longDescription": "",
+    "externalBin": ["binaries/pl-coach"],
+    "licenseFile": "../../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "resources": ["icons/icon.png"],
+    "targets": ["app", "dmg"],
+    "macOS": {
+      "entitlements": null,
+      "exceptionDomain": "",
+      "frameworks": [],
+      "providerShortName": null,
+      "signingIdentity": null,
+      "minimumSystemVersion": "13.0"
+    }
+  }
+}

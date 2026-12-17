@@ -1,0 +1,52 @@
+<h1 align="center">MiniPomo</h1>
+
+<h3 align="center">A small Pomodoro timer that lives in your Mac's menu bar.</h3>
+
+MiniPomo is a Mac-only Pomodoro timer. Click the menu bar icon for a small panel with the timer and your tasks, or open the full window when you want more.
+
+> **Credit.** MiniPomo is built on [Pomatez](https://github.com/zidoro/pomatez) by [Roldan Montilla Jr](https://github.com/roldanjr) and the Pomatez contributors, released under the MIT License. The timer settings, task list, break screens, sounds and much of the interface come from Pomatez. Thank you to everyone who built it. MiniPomo started as a capstone project and is not affiliated with or endorsed by the Pomatez team.
+
+## Features
+
+From Pomatez:
+
+- Customizable focus, short break and long break lengths
+- Built-in task list
+- Full-screen breaks, special breaks (lunch, coffee) and strict mode
+- Desktop notifications and voice prompts
+- Dark theme, compact mode and always-on-top
+
+Added in MiniPomo:
+
+- **Menu bar panel** with the timer and tasks, plus a progress ring on the icon
+- **Time extender** to finish what you're doing before a break starts
+- **Task history** saved to a local database
+- **Productivity report** of your focus time and finished tasks
+- **Customizable keyboard shortcuts**
+- **Focus helpers**: distraction shield, drift nudges, away-from-desk pause, session intention and rating, smart session length, calendar warnings, an on-device coach and soundscapes
+
+## How it differs from Pomatez
+
+- Only the Tauri app is kept. The Electron app and the Windows and Linux builds are removed.
+- The timer runs in the app's Rust side (`app/tauri/src/timer`), so it keeps exact time while every window is hidden.
+- Every focus and break phase is saved to a local SQLite database (`minipomo.db` in the app's data folder). On first launch, MiniPomo copies over history from the older Pomodoro Lovers build if it finds one.
+- The app id is `com.ptahsohn.minipomo`. The Pomatez auto-updater feed is turned off.
+
+## Develop on a Mac
+
+You need Node 24, Yarn 1 and Rust stable (`brew install node@24 rustup`, then `rustup default stable` and `corepack enable`).
+
+```bash
+yarn install
+yarn tauri:dev      # run the app with live reload
+yarn test           # Rust and UI tests
+yarn build:mac      # build the .app and .dmg in app/tauri/target/release/bundle
+```
+
+## Privacy
+
+Your sessions, tasks and calendar events stay on your Mac. There is no account and no analytics, and the coach uses the language model built into macOS.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Original work © 2024 Roldan Montilla Jr (Pomatez); changes © 2026 MiniPomo contributors.
