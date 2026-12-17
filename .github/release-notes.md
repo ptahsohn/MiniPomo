@@ -11,10 +11,16 @@ MiniPomo is a small Pomodoro timer that lives in your Mac's menu bar. It is buil
 
 ## Install
 
-This build is for Apple silicon Macs and is **not signed or notarized**, so macOS will block it the first time.
+This build is for Apple silicon Macs. It is ad-hoc signed but **not notarized** by Apple, so macOS asks you to confirm the first time.
 
 1. Open the `.dmg` and drag MiniPomo to Applications.
-2. Open MiniPomo once. macOS says it can't be opened.
-3. Go to System Settings › Privacy & Security, scroll down and click **Open Anyway** next to MiniPomo.
+2. Open MiniPomo. macOS says Apple could not verify it. Click **Done**.
+3. Go to System Settings › Privacy & Security, scroll down and click **Open Anyway** next to MiniPomo, then confirm.
+
+If macOS says MiniPomo "is damaged and can't be opened" (version 1.11.0 had this problem), run this once in Terminal and open it again:
+
+```
+xattr -cr /Applications/MiniPomo.app
+```
 
 If you used Pomodoro Lovers before, your session history is copied over on first launch.

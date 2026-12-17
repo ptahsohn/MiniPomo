@@ -31,8 +31,14 @@ jobs:
         run: yarn test:rust
       - name: UI tests
         run: yarn test:renderer
-      - name: Build the app (unsigned)
+      - name: Build the app (ad-hoc signed)
         run: yarn build:mac
+      - name: Check the app's signature
+        # An unsigned or broken signature makes macOS call the app "damaged".
+        run: |
+          APP=app/tauri/target/release/bundle/macos/MiniPomo.app
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -dv "$APP" 2>&1 | grep -E "Signature=adhoc|Authority="
       - uses: actions/upload-artifact@v6
         with:
           name: minipomo-mac
