@@ -39,7 +39,7 @@ jobs:
           APP=app/tauri/target/release/bundle/macos/MiniPomo.app
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign -dv "$APP" 2>&1 | grep -E "Signature=adhoc|Authority="
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: minipomo-mac
           path: app/tauri/target/release/bundle/dmg/*.dmg
