@@ -121,6 +121,8 @@ type TimerProps = {
 } & CounterContainerProps;
 
 export const StyledCounterTimer = styled.h3<TimerProps>`
+  font-family: "Space Grotesk", -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 4rem;
   font-weight: 400;
   color: ${(p) =>

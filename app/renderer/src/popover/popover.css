@@ -13,15 +13,16 @@ html.pl-popover #app {
 }
 
 .pl-panel {
-  --text: #1d1d1f;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --text: #1a1a1a;
   --muted: rgba(60, 60, 67, 0.72);
   --card: rgba(255, 255, 255, 0.55);
   --line: rgba(60, 60, 67, 0.16);
-  --accent: #007bc7;
-  --focus: #007bc7;
-  --short: #00855f;
-  --long: #a66703;
-  --special: #8e44ad;
+  --accent: #c8381f;
+  --focus: #c8381f;
+  --short: #4e6e56;
+  --long: #4a4a4a;
+  --special: #8a5a2b;
 
   box-sizing: border-box;
   /* Sized by its content; the window follows (see PopoverApp). */
@@ -44,11 +45,11 @@ html.pl-popover #app {
     --muted: rgba(235, 235, 245, 0.64);
     --card: rgba(255, 255, 255, 0.08);
     --line: rgba(235, 235, 245, 0.16);
-    --accent: #3fa9f5;
-    --focus: #3fa9f5;
-    --short: #30c48d;
-    --long: #e0a030;
-    --special: #c08be0;
+    --accent: #f0644d;
+    --focus: #f0644d;
+    --short: #8fb197;
+    --long: #b5b2ac;
+    --special: #d9a873;
   }
 }
 
@@ -135,8 +136,9 @@ html.pl-popover #app {
 }
 
 .pl-time {
+  font-family: "Space Grotesk", -apple-system, sans-serif;
   font-size: 44px;
-  font-weight: 300;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: 1px;
   color: var(--phase);

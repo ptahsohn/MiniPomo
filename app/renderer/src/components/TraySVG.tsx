@@ -10,11 +10,11 @@ export const TraySVG: React.FC<Props> = ({ timerType, dashOffset }) => {
   const getProgressColor = (opacity = 1) => {
     switch (timerType) {
       case TimerStatus.STAY_FOCUS:
-        return `rgba(0, 152, 247, ${opacity})`;
+        return `rgba(240, 100, 77, ${opacity})`;
       case TimerStatus.SHORT_BREAK:
-        return `rgba(7, 181, 131, ${opacity})`;
+        return `rgba(143, 177, 151, ${opacity})`;
       default:
-        return `rgba(212, 141, 10, ${opacity})`;
+        return `rgba(181, 178, 172, ${opacity})`;
     }
   };
 
@@ -31,7 +31,7 @@ export const TraySVG: React.FC<Props> = ({ timerType, dashOffset }) => {
       <g transform="translate(-353 -961)">
         <g
           transform="translate(353 961)"
-          fill="#111d25"
+          fill="#161615"
           stroke={getProgressColor(0.75)}
           strokeWidth="1"
         >

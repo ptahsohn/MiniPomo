@@ -1,23 +1,50 @@
 @font-face {
-  font-family: Noto-Sans;
-  src: url(./assets/fonts/noto-sans/NotoSans400.woff) format("woff");
+  font-family: "Inter";
+  src: url(./assets/fonts/inter/Inter300.woff2) format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: fallback;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url(./assets/fonts/inter/Inter400.woff2) format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: fallback;
 }
 
 @font-face {
-  font-family: Noto-Sans;
-  src: url(./assets/fonts/noto-sans/NotoSans500.woff) format("woff");
+  font-family: "Inter";
+  src: url(./assets/fonts/inter/Inter500.woff2) format("woff2");
   font-style: normal;
   font-weight: 500;
   font-display: fallback;
 }
 
 @font-face {
-  font-family: Typo-Round;
-  src: url(./assets/fonts/typo-round/TypoRound400.woff) format("woff");
-  font-weight: 400;
+  font-family: "Space Grotesk";
+  src: url(./assets/fonts/space-grotesk/SpaceGrotesk300.woff2)
+    format("woff2");
   font-style: normal;
+  font-weight: 300;
+  font-display: fallback;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url(./assets/fonts/space-grotesk/SpaceGrotesk400.woff2)
+    format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: fallback;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url(./assets/fonts/space-grotesk/SpaceGrotesk500.woff2)
+    format("woff2");
+  font-style: normal;
+  font-weight: 500;
   font-display: fallback;
 }
