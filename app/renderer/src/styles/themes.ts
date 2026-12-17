@@ -1,8 +1,12 @@
 import { css, keyframes } from "styled-components/macro";
 
 export const lightTheme = css`
-  --color-primary: #c8381f;
-  --color-primary-rgb: 200, 56, 31;
+  /* Paper: ink is the accent; red marks only the focus phase. */
+  --color-primary: #1a1a1a;
+  --color-primary-rgb: 26, 26, 26;
+
+  --color-focus: #c8381f;
+  --color-focus-rgb: 200, 56, 31;
 
   --color-yellow: #4a4a4a;
   --color-yellow-rgb: 74, 74, 74;
@@ -57,8 +61,11 @@ export const lightTheme = css`
 `;
 
 export const darkTheme = css`
-  --color-primary: #f0644d;
-  --color-primary-rgb: 240, 100, 77;
+  --color-primary: #edeae3;
+  --color-primary-rgb: 237, 234, 227;
+
+  --color-focus: #f0644d;
+  --color-focus-rgb: 240, 100, 77;
 
   --color-yellow: #b5b2ac;
   --color-yellow-rgb: 181, 178, 172;
@@ -90,7 +97,7 @@ export const darkTheme = css`
   --color-bg-input: #2a2927;
   --color-bg-input-focus: #2a2927;
 
-  --color-primary-button: #fff;
+  --color-primary-button: #161615;
   --color-bg-button-normal: #2a2927;
 
   --color-bg-task-list: var(--color-bg-secondary);

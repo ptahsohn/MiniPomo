@@ -14,7 +14,7 @@ export const StyledCounterProgress = styled(ProgressSVG)<ProgressProps>`
       (p.type === TimerStatus.SHORT_BREAK && "var(--color-green)") ||
       (p.type === TimerStatus.LONG_BREAK && "var(--color-yellow)") ||
       (p.type === TimerStatus.SPECIAL_BREAK && "var(--color-yellow)") ||
-      "var(--color-primary)"};
+      "var(--color-focus)"};
     stroke-width: 0.6rem;
     stroke-linecap: round;
     stroke-dasharray: 674px;
