@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag like v1.11.0 to build the Mac app and publish it as a GitHub
+# Release with the .dmg attached. The app is not signed or notarized.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: "yarn"
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./app/tauri -> target"
+      - name: Install packages
+        run: yarn install --frozen-lockfile --network-timeout 120000
+      - name: Build the web UI
+        run: yarn build
+      - name: Build the app (unsigned)
+        run: yarn build:mac
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" app/tauri/target/release/bundle/dmg/*.dmg \
+            --title "MiniPomo ${TAG#v}" \
+            --notes-file .github/release-notes.md
