@@ -50,7 +50,7 @@
       "icons/128x128@2x.png",
       "icons/icon.icns"
     ],
-    "resources": ["icons/icon.png", "icons/tray.png"],
+    "resources": ["icons/icon.png"],
     "targets": ["app", "dmg"],
     "macOS": {
       "entitlements": null,
