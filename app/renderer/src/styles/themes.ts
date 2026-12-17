@@ -1,26 +1,26 @@
 import { css, keyframes } from "styled-components/macro";
 
 export const lightTheme = css`
-  --color-primary: #007bc7;
-  --color-primary-rgb: 0, 123, 199;
+  --color-primary: #c8381f;
+  --color-primary-rgb: 200, 56, 31;
 
-  --color-yellow: #a66703;
-  --color-yellow-rgb: 166, 103, 3;
+  --color-yellow: #4a4a4a;
+  --color-yellow-rgb: 74, 74, 74;
 
-  --color-green: #00855f;
-  --color-green-rgb: 0, 133, 95;
+  --color-green: #4e6e56;
+  --color-green-rgb: 78, 110, 86;
 
-  --color-pink: #db3352;
-  --color-pink-rgb: 219, 51, 82;
+  --color-pink: #b4235a;
+  --color-pink-rgb: 180, 35, 90;
 
-  --color-heading-text: #212121;
-  --color-body-text: #666666;
-  --color-disabled-text: #9e9e9e;
+  --color-heading-text: #1a1a1a;
+  --color-body-text: #5c5852;
+  --color-disabled-text: #9c978e;
 
-  --color-bg-primary: #fff;
-  --color-bg-primary-rgb: 255, 255, 255;
-  --color-bg-secondary: #fafafa;
-  --color-bg-tertiary: #f3f3f3;
+  --color-bg-primary: #fbfaf7;
+  --color-bg-primary-rgb: 251, 250, 247;
+  --color-bg-secondary: #f4f2ec;
+  --color-bg-tertiary: #ece9e1;
 
   --color-bg-popper: var(--color-bg-primary);
 
@@ -45,8 +45,8 @@ export const lightTheme = css`
 
   --color-bg-slider-thumb: var(--color-bg-primary);
 
-  --color-border-primary: #e6e6e6;
-  --color-border-secondary: #f2f2f2;
+  --color-border-primary: #ddd8ce;
+  --color-border-secondary: #ece9e1;
   --color-border-progress: var(--color-border-primary);
   --color-border-window: var(--color-bg-primary);
 
@@ -57,29 +57,29 @@ export const lightTheme = css`
 `;
 
 export const darkTheme = css`
-  --color-primary: #0098f7;
-  --color-primary-rgb: 0, 152, 247;
+  --color-primary: #f0644d;
+  --color-primary-rgb: 240, 100, 77;
 
-  --color-yellow: #d48d0a;
-  --color-yellow-rgb: 212, 141, 10;
+  --color-yellow: #b5b2ac;
+  --color-yellow-rgb: 181, 178, 172;
 
-  --color-green: #07b583;
-  --color-green-rgb: 7, 181, 131;
+  --color-green: #8fb197;
+  --color-green-rgb: 143, 177, 151;
 
-  --color-pink: #e35676;
-  --color-pink-rgb: 227, 86, 118;
+  --color-pink: #e3708f;
+  --color-pink-rgb: 227, 112, 143;
 
-  --color-heading-text: #e3e4e5;
-  --color-body-text: #a7abae;
-  --color-disabled-text: #7b8185;
+  --color-heading-text: #edeae3;
+  --color-body-text: #b5b1a9;
+  --color-disabled-text: #85817a;
 
-  --color-bg-primary: #111d25;
-  --color-bg-primary-rgb: 17, 29, 37;
+  --color-bg-primary: #161615;
+  --color-bg-primary-rgb: 22, 22, 21;
 
-  --color-bg-secondary: #1c2830;
-  --color-bg-tertiary: #202c34;
+  --color-bg-secondary: #1e1e1c;
+  --color-bg-tertiary: #242422;
 
-  --color-bg-popper: #323e46;
+  --color-bg-popper: #2e2d2a;
 
   --color-bg-code: var(--color-bg-primary);
 
@@ -87,16 +87,16 @@ export const darkTheme = css`
   --color-bg-ripple-green: rgba(var(--color-green-rgb), 0.24);
   --color-bg-ripple-yellow: rgba(var(--color-yellow-rgb), 0.24);
 
-  --color-bg-input: #2a363e;
-  --color-bg-input-focus: #2a363e;
+  --color-bg-input: #2a2927;
+  --color-bg-input-focus: #2a2927;
 
   --color-primary-button: #fff;
-  --color-bg-button-normal: #2a363e;
+  --color-bg-button-normal: #2a2927;
 
   --color-bg-task-list: var(--color-bg-secondary);
-  --color-bg-task-card: #2a363e;
-  --color-bg-task-card-hover: #2f3b43;
-  --color-bg-task-card-focus: #323e46;
+  --color-bg-task-card: #2a2927;
+  --color-bg-task-card-hover: #302f2c;
+  --color-bg-task-card-focus: #34332f;
 
   --color-titlebar-hover: rgba(255, 255, 255, 0.08);
 
@@ -105,7 +105,7 @@ export const darkTheme = css`
   --color-border-primary: rgba(255, 255, 255, 0.12);
   --color-border-secondary: rgba(255, 255, 255, 0.04);
   --color-border-progress: rgba(var(--color-primary-rgb), 0.16);
-  --color-border-window: #283138;
+  --color-border-window: #2e2d2a;
 
   --color-border-input-primary: transparent;
   --color-border-input-secondary: transparent;

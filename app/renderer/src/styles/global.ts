@@ -35,7 +35,7 @@ export const GlobalStyles = createGlobalStyle<GlobalTypes>`
     height: 100%;
 
     font-size: 62.5%;
-    font-family: Noto-Sans, san-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: normal;
 
     display: flex;

@@ -13,7 +13,8 @@ use base64::Engine;
 
 pub const TRAY_ID: &str = "main";
 
-/// The app icon shown in the menu bar when the progress ring isn't.
+/// The MiniPomo glyph shown in the menu bar when the progress ring isn't.
+/// It is a template image, so macOS tints it to match the menu bar.
 static PLAIN_ICON: std::sync::OnceLock<Image<'static>> = std::sync::OnceLock::new();
 
 #[tauri::command]
@@ -58,7 +59,7 @@ impl MiniPomoTray for App {
     fn set_minipomo_system_tray(&self) {
         let icon_path: PathBuf = self
             .path()
-            .resolve("icons/icon.png", BaseDirectory::Resource)
+            .resolve("icons/tray.png", BaseDirectory::Resource)
             .expect("failed to resolve icon path; this should not happen as it is an internal file");
 
         let icon = Image::from_path(&icon_path).expect("failed to load tray icon image");
@@ -71,6 +72,7 @@ impl MiniPomoTray for App {
         let tray = TrayIconBuilder::with_id(TRAY_ID)
             .tooltip("MiniPomo")
             .icon(icon)
+            .icon_as_template(true)
             .build(self)
             .expect("failed to build tray icon");
 
@@ -99,8 +101,8 @@ pub fn set_ring_icon<R: Runtime>(app: &tauri::AppHandle<R>, rgba: Vec<u8>, size:
 /// Puts the app icon back in place of the ring.
 pub fn restore_icon<R: Runtime>(app: &tauri::AppHandle<R>) {
     if let (Some(tray), Some(icon)) = (app.tray_by_id(TRAY_ID), PLAIN_ICON.get()) {
-        let _ = tray.set_icon_as_template(false);
         let _ = tray.set_icon(Some(icon.clone()));
+        let _ = tray.set_icon_as_template(true);
     }
 }
 
