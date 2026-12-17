@@ -18,7 +18,8 @@ html.pl-popover #app {
   --muted: rgba(60, 60, 67, 0.72);
   --card: rgba(255, 255, 255, 0.55);
   --line: rgba(60, 60, 67, 0.16);
-  --accent: #c8381f;
+  --accent: #1a1a1a;
+  --on-accent: #fbfaf7;
   --focus: #c8381f;
   --short: #4e6e56;
   --long: #4a4a4a;
@@ -45,7 +46,8 @@ html.pl-popover #app {
     --muted: rgba(235, 235, 245, 0.64);
     --card: rgba(255, 255, 255, 0.08);
     --line: rgba(235, 235, 245, 0.16);
-    --accent: #f0644d;
+    --accent: #edeae3;
+    --on-accent: #161615;
     --focus: #f0644d;
     --short: #8fb197;
     --long: #b5b2ac;
@@ -119,6 +121,8 @@ html.pl-popover #app {
 
 .pl-timer {
   --phase: var(--focus);
+  /* Paper: focus digits and play button stay ink; breaks take their colour. */
+  --digits: var(--text);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -127,12 +131,15 @@ html.pl-popover #app {
 
 .pl-timer.short {
   --phase: var(--short);
+  --digits: var(--phase);
 }
 .pl-timer.long {
   --phase: var(--long);
+  --digits: var(--phase);
 }
 .pl-timer.special {
   --phase: var(--special);
+  --digits: var(--phase);
 }
 
 .pl-time {
@@ -141,7 +148,7 @@ html.pl-popover #app {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: 1px;
-  color: var(--phase);
+  color: var(--digits);
 }
 
 .pl-progress {
@@ -174,7 +181,7 @@ html.pl-popover #app {
 }
 
 .pl-play {
-  color: var(--phase) !important;
+  color: var(--digits) !important;
 }
 
 .pl-play svg {
@@ -286,7 +293,7 @@ html.pl-popover #app {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--on-accent, #fff);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   transition: transform 0.15s;
 }
@@ -351,7 +358,7 @@ html.pl-popover #app {
 .pl-chip.on {
   border-color: var(--accent) !important;
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--on-accent) !important;
 }
 
 .pl-focus {
