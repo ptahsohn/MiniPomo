@@ -19,6 +19,7 @@ running_anywhere() { pgrep -f "MiniPomo.app/Contents/MacOS/minipomo" | grep -c .
 fail() {
   echo "FAIL: $1"
   pgrep -fl MiniPomo || true
+  [ ! -f "$shots/click.log" ] || describe_dialog
   screencapture -x "$shots/failure.png" || true
   exit 1
 }
@@ -44,8 +45,15 @@ make_old() {
   codesign --force --deep --sign - "$installed"
 }
 is_current() { [ "$(version_of "$installed")" = "$current" ]; }
+# The copy running from the .dmg, which is the one that shows the dialog.
+dialog_pid() { pgrep -f "MiniPomo.app/Contents/MacOS/minipomo" | grep -vxF "$(pgrep -f "^$installed/Contents/MacOS/")"; }
 click_update() {
-  osascript -e 'tell application "System Events" to click button "Update" of window 1 of (first process whose frontmost is true)' >/dev/null 2>&1
+  osascript -e "tell application \"System Events\" to click button \"Update\" of window 1 of (first process whose unix id is $(dialog_pid))" >"$shots/click.log" 2>&1
+}
+describe_dialog() {
+  cat "$shots/click.log" || true
+  osascript -e 'tell application "System Events" to get {name, unix id} of (first process whose frontmost is true)' || true
+  osascript -e "tell application \"System Events\" to get entire contents of (first process whose unix id is $(dialog_pid))" || true
 }
 
 rm -rf "$installed"
@@ -58,6 +66,18 @@ echo "== The installer window"
 osascript -e 'tell application "Finder" to activate' -e 'tell application "Finder" to open disk "MiniPomo"'
 sleep 4
 screencapture -x "$shots/window.png"
+layout=$(osascript <<'APPLESCRIPT'
+tell application "Finder"
+  set w to container window of disk "MiniPomo"
+  set o to icon view options of w
+  set p to position of item "MiniPomo.app" of disk "MiniPomo"
+  set b to bounds of w
+  return "icon " & item 1 of p & "," & item 2 of p & " size " & icon size of o & " window " & ((item 3 of b) - (item 1 of b)) & "x" & ((item 4 of b) - (item 2 of b)) & " background " & name of (background picture of o)
+end tell
+APPLESCRIPT
+) || fail "could not read the window layout"
+echo "$layout"
+[[ "$layout" == "icon 320,150 size 128 window 640x"*" background "?* ]] || fail "window layout"
 [ -e "$volume/Applications" ] && fail "the .dmg should have no Applications link"
 
 echo "== First install"
