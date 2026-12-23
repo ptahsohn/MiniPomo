@@ -25,6 +25,10 @@ Added in MiniPomo:
 - **Customizable keyboard shortcuts**
 - **Focus helpers**: distraction shield, drift nudges, away-from-desk pause, session intention and rating, smart session length, calendar warnings, an on-device coach and soundscapes
 
+## Roadmap
+
+What could come next, ranked, with the reasoning and sources: [ROADMAP.md](ROADMAP.md).
+
 ## How it differs from Pomatez
 
 - Only the Tauri app is kept. The Electron app and the Windows and Linux builds are removed.
