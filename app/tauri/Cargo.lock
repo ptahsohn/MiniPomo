@@ -2248,11 +2248,12 @@ checksum = "6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a"
 
 [[package]]
 name = "minipomo"
-version = "1.11.1"
+version = "1.12.0"
 dependencies = [
  "base64 0.22.1",
  "block2",
  "chrono",
+ "libc",
  "objc2",
  "objc2-app-kit",
  "objc2-event-kit",
@@ -2445,6 +2446,7 @@ checksum = "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c"
 dependencies = [
  "bitflags 2.11.1",
  "block2",
+ "libc",
  "objc2",
  "objc2-core-foundation",
  "objc2-foundation",

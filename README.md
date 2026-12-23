@@ -25,6 +25,10 @@ Added in MiniPomo:
 - **Customizable keyboard shortcuts**
 - **Focus helpers**: distraction shield, drift nudges, away-from-desk pause, session intention and rating, smart session length, calendar warnings, an on-device coach and soundscapes
 
+## Install
+
+Download the `.dmg` from the [latest release](https://github.com/ptahsohn/MiniPomo/releases/latest), open it and double-click MiniPomo. It copies itself to Applications and opens. The app isn't notarized, so the first time macOS blocks it: click **Done**, then **Open Anyway** in System Settings › Privacy & Security.
+
 ## How it differs from Pomatez
 
 - Only the Tauri app is kept. The Electron app and the Windows and Linux builds are removed.

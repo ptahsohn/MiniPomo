@@ -1,0 +1,98 @@
+#!/bin/bash
+# Installs MiniPomo from its .dmg the way a person does and checks the result.
+# It replaces /Applications/MiniPomo.app, so it only runs on CI.
+set -euo pipefail
+[ "${CI:-}" = "true" ] || { echo "This test only runs on CI."; exit 1; }
+cd "$(dirname "$0")/.."
+
+dmg=$(ls target/release/bundle/dmg/*.dmg)
+volume=/Volumes/MiniPomo
+installed=/Applications/MiniPomo.app
+plist="$installed/Contents/Info.plist"
+shots="$PWD/target/dmg-test"
+mkdir -p "$shots"
+
+version_of() { /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$1/Contents/Info.plist"; }
+running() { pgrep -f "^$installed/Contents/MacOS/" | grep -c . || true; }
+running_anywhere() { pgrep -f "MiniPomo.app/Contents/MacOS/minipomo" | grep -c . || true; }
+
+fail() {
+  echo "FAIL: $1"
+  pgrep -fl MiniPomo || true
+  screencapture -x "$shots/failure.png" || true
+  exit 1
+}
+
+# wait_for "what should happen" command...
+wait_for() {
+  local what=$1
+  shift
+  for _ in $(seq 60); do
+    if "$@"; then echo "ok: $what"; return; fi
+    sleep 0.5
+  done
+  fail "$what"
+}
+
+one_installed_copy_running() { [ "$(running)" = 1 ] && [ "$(running_anywhere)" = 1 ]; }
+nothing_running() { [ "$(running_anywhere)" = 0 ]; }
+quit_app() { osascript -e 'tell application id "com.ptahsohn.minipomo" to quit'; wait_for "quits" nothing_running; }
+
+# Marks the installed copy as an old version.
+make_old() {
+  /usr/libexec/PlistBuddy -c "Set CFBundleShortVersionString 1.0.0" "$plist"
+  codesign --force --deep --sign - "$installed"
+}
+is_current() { [ "$(version_of "$installed")" = "$current" ]; }
+click_update() {
+  osascript -e 'tell application "System Events" to click button "Update" of window 1 of (first process whose frontmost is true)' >/dev/null 2>&1
+}
+
+rm -rf "$installed"
+# Mark the .dmg as a download the person has already approved.
+xattr -w com.apple.quarantine "00c1;00000000;Safari;" "$dmg"
+hdiutil attach "$dmg" -noautoopen
+current=$(version_of "$volume/MiniPomo.app")
+
+echo "== The installer window"
+osascript -e 'tell application "Finder" to activate' -e 'tell application "Finder" to open disk "MiniPomo"'
+sleep 4
+screencapture -x "$shots/window.png"
+[ -e "$volume/Applications" ] && fail "the .dmg should have no Applications link"
+
+echo "== First install"
+open "$volume/MiniPomo.app"
+wait_for "installs and opens the installed copy" one_installed_copy_running
+codesign --verify --deep --strict "$installed" || fail "signature"
+xattr "$installed" | grep -q com.apple.quarantine && fail "the installed copy is still quarantined"
+[ -f "$installed/Contents/Resources/LICENSE" ] || fail "LICENSE is missing from the app"
+
+echo "== Opening the .dmg copy again"
+open -n "$volume/MiniPomo.app"
+sleep 5
+one_installed_copy_running || fail "should bring the running copy forward, not start another"
+
+echo "== Updating a copy that isn't running"
+quit_app
+make_old
+open -n "$volume/MiniPomo.app"
+wait_for "updates" is_current
+wait_for "opens the updated copy" one_installed_copy_running
+
+echo "== Updating a copy that is running"
+quit_app
+make_old
+open "$installed"
+wait_for "old copy runs" one_installed_copy_running
+open -n "$volume/MiniPomo.app"
+sleep 3
+screencapture -x "$shots/update.png"
+[ "$(version_of "$installed")" = 1.0.0 ] || fail "should ask before replacing a running app"
+wait_for "asks first" click_update
+wait_for "updates" is_current
+wait_for "opens the updated copy" one_installed_copy_running
+
+[ "$(find /Applications -maxdepth 1 -name '.MiniPomo-*' | grep -c .)" = 0 ] || fail "left temporary files behind"
+quit_app
+hdiutil detach "$volume"
+echo "All installer checks passed."
