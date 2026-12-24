@@ -1,0 +1,83 @@
+<!-- Source for background.png and background@2x.png. To redraw them, open this
+     page in a 640 x 520 browser window and take a screenshot at 1x and at 2x.
+     Finder draws the app icon and its name over the glow (see settings.py). -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("../../renderer/src/assets/fonts/space-grotesk/SpaceGrotesk500.woff2");
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("../../renderer/src/assets/fonts/inter/Inter400.woff2");
+      }
+      body {
+        position: relative;
+        width: 640px;
+        height: 520px;
+        margin: 0;
+        overflow: hidden;
+        background: #fbfaf7;
+        color: #1a1a1a;
+        font-family: "Inter", sans-serif;
+        text-align: center;
+      }
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(48px);
+      }
+      .glow.red {
+        left: 180px;
+        top: 32px;
+        width: 210px;
+        height: 230px;
+        background: rgba(218, 65, 42, 0.42);
+      }
+      .glow.amber {
+        left: 270px;
+        top: 42px;
+        width: 200px;
+        height: 220px;
+        background: rgba(240, 176, 92, 0.5);
+      }
+      h1,
+      p {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        margin: 0;
+      }
+      h1 {
+        top: 300px;
+        font: 500 25px/32px "Space Grotesk", sans-serif;
+        letter-spacing: -0.4px;
+      }
+      .sub {
+        top: 338px;
+        font-size: 14px;
+        line-height: 20px;
+        color: #5c5852;
+      }
+      .blocked {
+        top: 386px;
+        font-size: 12px;
+        line-height: 18px;
+        color: #a8301a;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow red"></div>
+    <div class="glow amber"></div>
+    <h1>Double-click MiniPomo to install</h1>
+    <p class="sub">Copies itself to Applications, then opens</p>
+    <p class="blocked">
+      Blocked the first time? System Settings › Privacy &amp; Security ›
+      Open Anyway
+    </p>
+  </body>
+</html>

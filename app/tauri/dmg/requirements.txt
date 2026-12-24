@@ -1,0 +1,2 @@
+# Older versions store the background in a way that macOS 26 doesn't draw.
+dmgbuild==1.6.7

@@ -25,6 +25,10 @@ Added in MiniPomo:
 - **Customizable keyboard shortcuts**
 - **Focus helpers**: distraction shield, drift nudges, away-from-desk pause, session intention and rating, smart session length, calendar warnings, an on-device coach and soundscapes
 
+## Install
+
+Download the `.dmg` from the [latest release](https://github.com/ptahsohn/MiniPomo/releases/latest), open it and double-click MiniPomo. It copies itself to Applications and opens. The app isn't notarized, so the first time macOS blocks it: click **Done**, then **Open Anyway** in System Settings › Privacy & Security.
+
 ## Roadmap
 
 What could come next, ranked, with the reasoning and sources: [ROADMAP.md](ROADMAP.md).
@@ -39,7 +43,7 @@ What could come next, ranked, with the reasoning and sources: [ROADMAP.md](ROADM
 
 ## Develop on a Mac
 
-You need Node 24, Yarn 1 and Rust stable (`brew install node@24 rustup`, then `rustup default stable` and `corepack enable`).
+You need Node 24, Yarn 1, Rust stable and Python 3.10 or later (`brew install node@24 rustup python`, then `rustup default stable` and `corepack enable`).
 
 ```bash
 yarn install

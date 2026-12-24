@@ -39,6 +39,14 @@ jobs:
           APP=app/tauri/target/release/bundle/macos/MiniPomo.app
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign -dv "$APP" 2>&1 | grep -E "Signature=adhoc|Authority="
+      - name: Install from the .dmg
+        run: ./app/tauri/dmg/test.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: installer-screenshots
+          path: app/tauri/target/dmg-test/*.png
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
         with:
           name: minipomo-mac

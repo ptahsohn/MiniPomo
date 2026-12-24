@@ -6,6 +6,7 @@ mod commands;
 mod coach;
 mod db;
 mod focus;
+mod installer;
 mod popover;
 mod system_tray;
 mod tray_click;
@@ -27,6 +28,10 @@ use global_shortcuts::{MiniPomoGlobalShortcutsRegister, MiniPomoGlobalShortcutsS
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Opened from the .dmg: install, open the installed copy and quit.
+    #[cfg(target_os = "macos")]
+    installer::run_if_needed();
+
     let context = tauri::generate_context!();
 
     let updater_enabled = context.config().plugins.0.contains_key("updater");

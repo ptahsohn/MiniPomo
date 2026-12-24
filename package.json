@@ -1,7 +1,7 @@
 {
   "name": "root",
   "private": true,
-  "version": "1.11.1",
+  "version": "1.12.0",
   "workspaces": [
     "app/*"
   ],
@@ -22,7 +22,7 @@
     "test": "yarn test:rust && yarn test:renderer",
     "test:rust": "cd app/tauri && cargo test",
     "test:renderer": "cd app/renderer && CI=true react-scripts test --watchAll=false",
-    "build:mac": "yarn tauri build --bundles app,dmg"
+    "build:mac": "yarn tauri build --bundles app && ./app/tauri/dmg/build.sh"
   },
   "config": {
     "commitizen": {
