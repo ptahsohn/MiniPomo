@@ -76,6 +76,10 @@ pub fn run() {
 
     #[cfg(desktop)]
     app.run(|app_handle, e| {
+        if let RunEvent::Exit = e {
+            timer::save_on_exit(app_handle);
+        }
+
         // Clicking the Dock icon brings back the main window.
         #[cfg(target_os = "macos")]
         if let RunEvent::Reopen { .. } = e {
