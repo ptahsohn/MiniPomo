@@ -67,8 +67,8 @@ struct Nudge {
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Away {
-    minutes: i64,
+pub struct Away {
+    pub minutes: i64,
 }
 
 #[derive(Clone, Serialize)]

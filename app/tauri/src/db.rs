@@ -1,7 +1,7 @@
 //! Local SQLite database. Schema changes are numbered migrations tracked with
 //! SQLite's `user_version`, so each runs exactly once per database file.
 
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use std::path::Path;
 
@@ -38,6 +38,12 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE sessions ADD COLUMN intention TEXT NOT NULL DEFAULT '';
     ALTER TABLE sessions ADD COLUMN distracted_secs INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE sessions ADD COLUMN rating INTEGER;",
+    // 4: the timer as it was last seen, so it survives quitting and crashes.
+    "CREATE TABLE timer_state (
+        id          INTEGER PRIMARY KEY CHECK (id = 1),
+        saved_at_ms INTEGER NOT NULL,
+        state       TEXT    NOT NULL
+    );",
 ];
 
 pub struct Db {
@@ -138,6 +144,24 @@ impl Db {
             ],
         )?;
         Ok(self.conn.last_insert_rowid())
+    }
+
+    /// Replaces the saved timer. `state` is the engine as JSON.
+    pub fn save_timer(&self, state: &str, saved_at_ms: i64) -> rusqlite::Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO timer_state (id, saved_at_ms, state) VALUES (1, ?1, ?2)",
+            params![saved_at_ms, state],
+        )?;
+        Ok(())
+    }
+
+    /// The saved timer and when it was saved, if there is one.
+    pub fn load_timer(&self) -> rusqlite::Result<Option<(String, i64)>> {
+        self.conn
+            .query_row("SELECT state, saved_at_ms FROM timer_state", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .optional()
     }
 
     /// Sessions that started at or after `since_ms`, oldest first.
@@ -279,6 +303,15 @@ mod tests {
         assert_eq!(rows[0].rating, None);
         db.rate_session(rows[0].id, 9).unwrap();
         assert_eq!(db.sessions_since(2_000).unwrap()[0].rating, Some(4));
+    }
+
+    #[test]
+    fn keeps_only_the_latest_timer() {
+        let db = Db::open_in_memory().unwrap();
+        assert_eq!(db.load_timer().unwrap(), None);
+        db.save_timer("a", 1).unwrap();
+        db.save_timer("b", 2).unwrap();
+        assert_eq!(db.load_timer().unwrap(), Some(("b".into(), 2)));
     }
 
     fn task(card: &str, text: &str) -> NewCompletedTask {
