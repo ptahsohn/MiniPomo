@@ -39,6 +39,12 @@ one_installed_copy_running() { [ "$(running)" = 1 ] && [ "$(running_anywhere)" =
 nothing_running() { [ "$(running_anywhere)" = 0 ]; }
 quit_app() { osascript -e 'tell application id "com.ptahsohn.minipomo" to quit'; wait_for "quits" nothing_running; }
 
+# The colour (blue, green, red) at a point of the window screenshot.
+pixel() {
+  sips -s format bmp -c 1 1 --cropOffset "$2" "$1" "$shots/window.png" --out "$shots/pixel.bmp" >/dev/null
+  tail -c 4 "$shots/pixel.bmp" | xxd -p
+}
+
 # Marks the installed copy as an old version.
 make_old() {
   /usr/libexec/PlistBuddy -c "Set CFBundleShortVersionString 1.0.0" "$plist"
@@ -66,18 +72,22 @@ echo "== The installer window"
 osascript -e 'tell application "Finder" to activate' -e 'tell application "Finder" to open disk "MiniPomo"'
 sleep 4
 screencapture -x "$shots/window.png"
+sips -g pixelWidth -g pixelHeight "$shots/window.png"
 layout=$(osascript <<'APPLESCRIPT'
 tell application "Finder"
   set w to container window of disk "MiniPomo"
   set o to icon view options of w
   set p to position of item "MiniPomo.app" of disk "MiniPomo"
   set b to bounds of w
-  return "icon " & item 1 of p & "," & item 2 of p & " size " & icon size of o & " window " & ((item 3 of b) - (item 1 of b)) & "x" & ((item 4 of b) - (item 2 of b)) & " background " & name of (background picture of o)
+  return "icon " & item 1 of p & "," & item 2 of p & " size " & icon size of o & " window " & ((item 3 of b) - (item 1 of b)) & "x" & ((item 4 of b) - (item 2 of b))
 end tell
 APPLESCRIPT
 ) || fail "could not read the window layout"
 echo "$layout"
-[[ "$layout" == "icon 320,150 size 128 window 640x"*" background "?* ]] || fail "window layout"
+[[ "$layout" == "icon 320,150 size 128 window 640x"* ]] || fail "window layout"
+[ -f "$volume/.background.tiff" ] || fail "background picture is missing"
+# Shows whether Finder drew the picture: paper is fbfaf7, the glow is warmer.
+echo "corner colour: $(pixel 220 420), glow colour: $(pixel 420 310)"
 [ -e "$volume/Applications" ] && fail "the .dmg should have no Applications link"
 
 echo "== First install"
