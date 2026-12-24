@@ -271,9 +271,7 @@ fn run_clock<R: Runtime>(app: AppHandle<R>, service: SharedTimer) {
         let key = (shown_second, snapshot.playing, snapshot.phase);
         if last_sent != Some(key) || !result.events.is_empty() {
             let _ = app.emit(STATE_EVENT, &snapshot);
-            // Time left next to the menu bar icon while a phase runs.
-            let title = snapshot.playing.then(|| menu_bar_time(shown_second));
-            crate::system_tray::set_tray_title(&app, title.as_deref());
+            crate::system_tray::set_tray_title(&app, &menu_bar_title(&snapshot));
             last_sent = Some(key);
         }
         for event in &result.events {
@@ -281,6 +279,15 @@ fn run_clock<R: Runtime>(app: AppHandle<R>, service: SharedTimer) {
         }
 
         thread::sleep(TICK);
+    }
+}
+
+/// The time left while a phase runs, or "" (no text) while it is paused.
+fn menu_bar_title(snapshot: &Snapshot) -> String {
+    if snapshot.playing {
+        menu_bar_time((snapshot.remaining_ms + 999) / 1000)
+    } else {
+        String::new()
     }
 }
 
@@ -451,7 +458,7 @@ mod app_nap {
 #[cfg(test)]
 mod tests {
     use super::engine::Phase;
-    use super::{menu_bar_time, TimerService};
+    use super::{menu_bar_time, menu_bar_title, TimerService};
     use crate::db::Db;
 
     const T0: i64 = 1_700_000_000_000;
@@ -484,6 +491,24 @@ mod tests {
             assert_eq!((rows[0].outcome.as_str(), rows[0].actual_secs), ("reset", 600));
         }
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// The away pause gives five minutes back, so the time last shown in the
+    /// menu bar is wrong from then on and has to go.
+    #[test]
+    fn menu_bar_time_goes_away_when_paused() {
+        let mut e = super::Engine::new(super::TimerConfig::default());
+        e.play(T0);
+        let now = T0 + (9 * 60 + 47) * 1000;
+        assert_eq!(menu_bar_title(&e.snapshot(now)), "15:13");
+
+        e.pause_away(5 * 60_000, now);
+        let paused = e.snapshot(now);
+        assert_eq!(paused.remaining_ms, (20 * 60 + 13) * 1000);
+        assert_eq!(menu_bar_title(&paused), "");
+
+        e.play(now);
+        assert_eq!(menu_bar_title(&e.snapshot(now)), "20:13");
     }
 
     #[test]
