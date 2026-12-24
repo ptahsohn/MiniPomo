@@ -42,7 +42,7 @@ What could come next, ranked, with the reasoning and sources: [ROADMAP.md](ROADM
 
 ## Develop on a Mac
 
-You need Node 24, Yarn 1 and Rust stable (`brew install node@24 rustup`, then `rustup default stable` and `corepack enable`).
+You need Node 24, Yarn 1, Rust stable and Python 3.10 or later (`brew install node@24 rustup python`, then `rustup default stable` and `corepack enable`).
 
 ```bash
 yarn install

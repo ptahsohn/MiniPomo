@@ -57,6 +57,14 @@ click_update() {
   osascript -e "tell application \"System Events\" to click button \"Update\" of window 1 of (first process whose unix id is $(dialog_pid))" >"$shots/click.log" 2>&1
 }
 describe_dialog() {
+  swift - "$(dialog_pid)" <<'SWIFT' || true
+import CoreGraphics
+import Foundation
+let windows = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as! [[String: Any]]
+for w in windows where "\(w[kCGWindowOwnerPID as String]!)" == CommandLine.arguments[1] {
+  print("window", w[kCGWindowBounds as String]!, "on screen:", w[kCGWindowIsOnscreen as String] ?? false)
+}
+SWIFT
   cat "$shots/click.log" || true
   osascript -e 'tell application "System Events" to get {name, unix id} of (first process whose frontmost is true)' || true
   osascript -e "tell application \"System Events\" to get entire contents of (first process whose unix id is $(dialog_pid))" || true
@@ -86,8 +94,11 @@ APPLESCRIPT
 echo "$layout"
 [[ "$layout" == "icon 320,150 size 128 window 640x"* ]] || fail "window layout"
 [ -f "$volume/.background.tiff" ] || fail "background picture is missing"
-# Shows whether Finder drew the picture: paper is fbfaf7, the glow is warmer.
-echo "corner colour: $(pixel 220 420), glow colour: $(pixel 420 310)"
+# Check on screen that Finder drew the picture. The dark half of the icon is
+# sampled too, to show that the samples land where they should.
+icon_colour=$(pixel 502 338) glow_colour=$(pixel 430 338)
+echo "icon $icon_colour, glow $glow_colour, paper $(pixel 220 420), desktop $(pixel 60 600)"
+[[ "$glow_colour" != ffffff* ]] || fail "Finder did not draw the background picture"
 [ -e "$volume/Applications" ] && fail "the .dmg should have no Applications link"
 
 echo "== First install"

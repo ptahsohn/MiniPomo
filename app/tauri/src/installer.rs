@@ -91,15 +91,16 @@ mod mac {
     use std::ffi::CString;
     use std::os::unix::ffi::OsStrExt;
     use std::process::Command;
+    use std::ptr::NonNull;
     use std::time::{Duration, Instant};
 
+    use block2::RcBlock;
     use objc2::rc::Retained;
     use objc2::MainThreadMarker;
     use objc2_app_kit::{
-        NSAlert, NSAlertFirstButtonReturn, NSApplication, NSApplicationActivationPolicy,
-        NSRunningApplication,
+        NSAlert, NSAlertFirstButtonReturn, NSApplication, NSRunningApplication,
     };
-    use objc2_foundation::{ns_string, NSBundle, NSString};
+    use objc2_foundation::{ns_string, NSBundle, NSString, NSTimer};
 
     const BUNDLE_ID: &str = "com.ptahsohn.minipomo";
     const THIS_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -115,7 +116,23 @@ mod mac {
             return;
         }
 
-        let code = match install(&source) {
+        // The work runs inside a started app. Without that, dialogs can't be
+        // seen by VoiceOver and other accessibility tools.
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        let app = NSApplication::sharedApplication(mtm);
+        let work = RcBlock::new(move |_: NonNull<NSTimer>| {
+            std::process::exit(install_and_report(&source));
+        });
+        // SAFETY: the timer runs the block on this thread, the main one.
+        unsafe { NSTimer::scheduledTimerWithTimeInterval_repeats_block(0.0, false, &work) };
+        app.run();
+    }
+
+    /// Returns the exit code.
+    fn install_and_report(source: &Path) -> i32 {
+        match install(source) {
             Ok(()) => 0,
             Err(error) => {
                 eprintln!("MiniPomo could not install itself: {error}");
@@ -130,8 +147,7 @@ mod mac {
                 );
                 1
             }
-        };
-        std::process::exit(code);
+        }
     }
 
     fn install(source: &Path) -> io::Result<()> {
@@ -265,7 +281,6 @@ mod mac {
             return false;
         };
         let app = NSApplication::sharedApplication(mtm);
-        app.setActivationPolicy(NSApplicationActivationPolicy::Regular);
         #[allow(deprecated)]
         app.activateIgnoringOtherApps(true);
 
