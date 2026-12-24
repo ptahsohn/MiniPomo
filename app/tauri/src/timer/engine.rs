@@ -181,7 +181,7 @@ pub struct Engine {
     banked_run_ms: i64,
     /// Start of the current play span.
     run_started_at_ms: Option<i64>,
-    /// The "HH:MM" of the last special break started, so it fires once.
+    /// The "HH:MM" of a special break started this minute, so it fires once.
     #[serde(skip)]
     last_special_trigger: Option<String>,
     /// The last time the clock was looked at, to notice sleep.
@@ -402,6 +402,10 @@ impl Engine {
     /// used to start special breaks.
     pub fn tick(&mut self, now_ms: i64, local_hhmm: &str) -> TickResult {
         let mut result = TickResult::default();
+        // Once its minute has passed, a special break is due again tomorrow.
+        if self.last_special_trigger.as_deref() != Some(local_hhmm) {
+            self.last_special_trigger = None;
+        }
         if !self.is_playing() {
             return result;
         }
@@ -954,5 +958,31 @@ mod tests {
         assert_eq!((soon.snapshot(T0).round, record), (2, None));
         let (late, record) = reopen(&e, T0 + min(6), T0 + min(600));
         assert_eq!((late.snapshot(T0).round, record), (1, None));
+    }
+
+    #[test]
+    fn a_special_break_comes_back_the_next_day() {
+        let mut e = Engine::new(TimerConfig {
+            special_breaks: vec![SpecialBreak {
+                from_time: "12:00".into(),
+                duration: 30,
+            }],
+            ..config()
+        });
+        for day in 0..3 {
+            let noon = T0 + day * min(24 * 60);
+            e.play(noon - min(5));
+            assert!(e.tick(noon - 1, "11:59").events.is_empty());
+            assert_eq!(
+                e.tick(noon, "12:00").events,
+                [EngineEvent::SpecialBreakStarted { minutes: 30 }]
+            );
+            // Skipped within the same minute, it doesn't start again.
+            e.skip(noon + 1_000);
+            assert!(e.tick(noon + 2_000, "12:00").events.is_empty());
+            e.reset_rounds(noon + 3_000);
+            e.pause(noon + 3_000);
+            e.tick(noon + min(1), "12:01");
+        }
     }
 }
