@@ -34,11 +34,7 @@ Not futuristic, but the ideas below stand on them.
 
 ### F1 Survive quit and sleep
 
-**Size M.** The running timer lives only in memory, so quitting loses it and the unfinished phase is never logged. There is a second gap: the timer goes by the clock, so if the Mac sleeps two minutes into a 25-minute focus and wakes an hour later, the phase is saved as a completed pomodoro with 25 minutes of focus.
-
-- Save the timer state on every change, and offer to resume on launch.
-- Notice sleep, and don't count it as focus.
-- **Done when** quitting, a crash and closing the lid each leave a correct log, with tests that use the engine's fake clock.
+**Built, waiting for the next release.** Focus pauses when the Mac sleeps, and sleep isn't counted as focus. After quitting or a crash, an unfinished focus comes back paused with the time it had left. If more than four hours have passed, it is logged with the minutes you did and the timer starts fresh.
 
 ### F2 Link sessions to tasks
 

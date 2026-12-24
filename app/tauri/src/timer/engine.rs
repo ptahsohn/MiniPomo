@@ -81,7 +81,8 @@ pub enum Outcome {
     Completed,
     /// Ended early with Skip, or interrupted by a special break.
     Skipped,
-    /// Restarted with Reset, or cut short by a settings change or a round reset.
+    /// Restarted with Reset, or cut short by a settings change, a round reset, or
+    /// quitting the app and not coming back to it soon.
     Reset,
 }
 
@@ -157,7 +158,14 @@ const MINUTE_MS: i64 = 60_000;
 /// The most a single phase can be extended by, in minutes.
 pub const MAX_EXTEND_MINUTES: i64 = 120;
 
-#[derive(Debug, Clone)]
+/// A gap this long between two looks at the clock means the Mac was asleep.
+const SLEEP_GAP_MS: i64 = 30_000;
+
+/// How long after quitting an unfinished phase can still be picked up again.
+const RESUME_WITHIN_MS: i64 = 4 * 60 * MINUTE_MS;
+
+/// Serialized as is to survive a restart (see [`Engine::restore`]).
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Engine {
     config: TimerConfig,
     phase: Phase,
@@ -174,7 +182,11 @@ pub struct Engine {
     /// Start of the current play span.
     run_started_at_ms: Option<i64>,
     /// The "HH:MM" of the last special break started, so it fires once.
+    #[serde(skip)]
     last_special_trigger: Option<String>,
+    /// The last time the clock was looked at, to notice sleep.
+    #[serde(skip)]
+    last_seen_ms: Option<i64>,
     /// Time added to the current phase with `extend`.
     extended_ms: i64,
     distracted_ms: i64,
@@ -195,10 +207,58 @@ impl Engine {
             banked_run_ms: 0,
             run_started_at_ms: None,
             last_special_trigger: None,
+            last_seen_ms: None,
             extended_ms: 0,
             distracted_ms: 0,
             intention: String::new(),
         }
+    }
+
+    /// Picks up a timer that was saved at `saved_at_ms`, when the app last ran.
+    ///
+    /// Focus comes back paused with the time it had left, because nobody was
+    /// focusing on a closed app. A break carries on by the clock. After
+    /// [`RESUME_WITHIN_MS`] the timer starts over instead. Returns the log
+    /// record of a phase that ended this way, if any.
+    pub fn restore(mut self, saved_at_ms: i64, now_ms: i64) -> (Self, Option<SessionRecord>) {
+        let too_old = now_ms - saved_at_ms > RESUME_WITHIN_MS;
+
+        if self.phase != Phase::StayFocus {
+            if let Some(ends) = self.ends_at_ms {
+                if ends > now_ms {
+                    return (self, None);
+                }
+                let record = self.close_phase(ends, Outcome::Completed);
+                if too_old {
+                    return (Self::new(self.config), record);
+                }
+                let next = self.advance();
+                let duration = self.minutes_ms(next);
+                self.enter_phase(next, duration, false, now_ms);
+                return (self, record);
+            }
+        }
+
+        self.pause(saved_at_ms);
+        if too_old {
+            let record = self.close_phase(saved_at_ms, Outcome::Reset);
+            return (Self::new(self.config), record);
+        }
+        (self, None)
+    }
+
+    /// Call before anything else that uses the current time. If the Mac slept
+    /// through part of a running focus phase, pauses it at the moment it fell
+    /// asleep and returns how long it slept, in ms. Breaks are left running: time
+    /// away from the Mac is what they are for.
+    pub fn catch_up(&mut self, now_ms: i64) -> Option<i64> {
+        let last_seen = self.last_seen_ms.replace(now_ms)?;
+        let gap = now_ms - last_seen;
+        if gap < SLEEP_GAP_MS || self.phase != Phase::StayFocus || !self.is_playing() {
+            return None;
+        }
+        self.pause(last_seen);
+        Some(gap)
     }
 
     pub fn config(&self) -> &TimerConfig {
@@ -764,5 +824,135 @@ mod tests {
         }];
         let mut e = Engine::new(c);
         assert!(e.tick(T0, "12:00").events.is_empty());
+    }
+
+    /// Looks at the clock four times a second, as the app does.
+    fn run(e: &mut Engine, from: i64, to: i64) {
+        for now in (from..=to).step_by(250) {
+            assert_eq!(e.catch_up(now), None);
+            e.tick(now, "x");
+        }
+    }
+
+    /// Saves and reloads, as quitting and opening the app does.
+    fn reopen(e: &Engine, saved_at: i64, now: i64) -> (Engine, Option<SessionRecord>) {
+        let json = serde_json::to_string(e).unwrap();
+        serde_json::from_str::<Engine>(&json)
+            .unwrap()
+            .restore(saved_at, now)
+    }
+
+    #[test]
+    fn sleep_pauses_focus_and_is_not_counted() {
+        let mut e = Engine::new(config());
+        e.play(T0);
+        run(&mut e, T0, T0 + min(2));
+        // The lid closes at 2 minutes and opens an hour later.
+        let woke = T0 + min(62);
+        assert_eq!(e.catch_up(woke), Some(min(60)));
+        assert!(e.tick(woke, "x").records.is_empty());
+        assert!(!e.is_playing());
+        assert_eq!(e.remaining_ms(woke), min(23));
+
+        e.play(woke);
+        run(&mut e, woke, woke + min(23) - 250);
+        let done = e.tick(woke + min(23), "x");
+        assert_eq!(done.records[0].outcome, Outcome::Completed);
+        assert_eq!(done.records[0].actual_secs, 25 * 60);
+    }
+
+    #[test]
+    fn a_short_stall_is_not_sleep() {
+        let mut e = Engine::new(config());
+        e.play(T0);
+        e.catch_up(T0);
+        assert_eq!(e.catch_up(T0 + SLEEP_GAP_MS - 1), None);
+        assert!(e.is_playing());
+    }
+
+    #[test]
+    fn a_break_runs_on_through_sleep() {
+        let mut e = Engine::new(config());
+        e.play(T0);
+        e.skip(T0 + min(1));
+        e.catch_up(T0 + min(1));
+        assert_eq!(e.catch_up(T0 + min(60)), None);
+        let r = e.tick(T0 + min(60), "x");
+        assert_eq!(r.records[0].phase, Phase::ShortBreak);
+        assert_eq!(r.records[0].actual_secs, 5 * 60);
+        assert_eq!(e.snapshot(T0 + min(60)).phase, Phase::StayFocus);
+    }
+
+    #[test]
+    fn sleep_while_paused_changes_nothing() {
+        let mut e = Engine::new(config());
+        e.play(T0);
+        e.pause(T0 + min(5));
+        e.catch_up(T0 + min(5));
+        assert_eq!(e.catch_up(T0 + min(90)), None);
+        assert_eq!(e.remaining_ms(T0 + min(90)), min(20));
+    }
+
+    #[test]
+    fn focus_comes_back_paused_after_quitting() {
+        let mut e = Engine::new(config());
+        e.set_intention("Draft");
+        e.play(T0);
+        e.extend(5, T0);
+        let (mut e, record) = reopen(&e, T0 + min(10), T0 + min(70));
+        assert_eq!(record, None);
+        let s = e.snapshot(T0 + min(70));
+        assert!(!s.playing);
+        assert_eq!(s.remaining_ms, min(20));
+        assert_eq!(s.intention, "Draft");
+        // The settings arrive again at launch and must not restart it.
+        assert_eq!(e.set_config(config(), T0 + min(70)), None);
+        e.play(T0 + min(70));
+        let done = e.tick(T0 + min(90), "x");
+        assert_eq!(done.records[0].actual_secs, 30 * 60);
+        assert_eq!(done.records[0].extended_secs, 5 * 60);
+    }
+
+    #[test]
+    fn an_old_unfinished_focus_is_logged_and_cleared() {
+        let mut e = Engine::new(config());
+        e.play(T0);
+        let now = T0 + min(10) + RESUME_WITHIN_MS + 1;
+        let (e, record) = reopen(&e, T0 + min(10), now);
+        let record = record.unwrap();
+        assert_eq!(record.outcome, Outcome::Reset);
+        assert_eq!(record.actual_secs, 10 * 60);
+        assert_eq!(record.ended_at_ms, T0 + min(10));
+        assert_eq!(e.remaining_ms(now), min(25));
+        assert_eq!(e.config(), &config());
+    }
+
+    #[test]
+    fn a_break_carries_on_after_quitting() {
+        let mut e = Engine::new(config());
+        e.play(T0);
+        e.skip(T0);
+        let (still_on, record) = reopen(&e, T0 + min(1), T0 + min(3));
+        assert_eq!(record, None);
+        assert!(still_on.is_playing());
+        assert_eq!(still_on.remaining_ms(T0 + min(3)), min(2));
+
+        // Over by the time the app opens: on to the next focus, not started.
+        let (over, record) = reopen(&e, T0 + min(1), T0 + min(20));
+        assert_eq!(record.unwrap().outcome, Outcome::Completed);
+        let s = over.snapshot(T0 + min(20));
+        assert_eq!((s.phase, s.round, s.playing), (Phase::StayFocus, 2, false));
+    }
+
+    #[test]
+    fn an_unstarted_round_is_kept_and_logs_nothing() {
+        let mut e = Engine::new(config());
+        e.play(T0);
+        e.skip(T0);
+        e.tick(T0 + min(5), "x");
+        let (soon, record) = reopen(&e, T0 + min(6), T0 + min(7));
+        assert_eq!((soon.snapshot(T0).round, record), (2, None));
+        let (late, record) = reopen(&e, T0 + min(6), T0 + min(600));
+        assert_eq!((late.snapshot(T0).round, record), (1, None));
     }
 }

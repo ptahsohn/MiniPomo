@@ -35,6 +35,9 @@ struct Recorded {
 
 const TICK: Duration = Duration::from_millis(250);
 
+/// How often a running timer is saved. A crash loses at most this much focus.
+const SAVE_EVERY_MS: i64 = 10_000;
+
 pub struct TimerService {
     engine: Mutex<Engine>,
     db: Option<Mutex<Db>>,
@@ -54,10 +57,33 @@ fn local_hhmm() -> String {
 }
 
 impl TimerService {
-    pub fn new(db: Option<Db>) -> Self {
-        Self {
-            engine: Mutex::new(Engine::new(TimerConfig::default())),
+    /// Starts from the timer saved in `db`, if there is one.
+    pub fn new(db: Option<Db>, now: i64) -> Self {
+        let engine = db
+            .as_ref()
+            .and_then(|db| restore(db, now))
+            .unwrap_or_else(|| Engine::new(TimerConfig::default()));
+        let service = Self {
+            engine: Mutex::new(engine),
             db: db.map(Mutex::new),
+        };
+        service.save(now);
+        service
+    }
+
+    /// Saves the timer so it can be restored after quitting or a crash.
+    pub fn save(&self, now: i64) {
+        // The database is locked first, so an older state can't be written
+        // over a newer one from another thread.
+        let result = self.with_db(|db| {
+            let json = self.with_engine(|e| serde_json::to_string(e));
+            match json {
+                Ok(json) => db.save_timer(&json, now),
+                Err(e) => Err(rusqlite::Error::ToSqlConversionFailure(Box::new(e))),
+            }
+        });
+        if let (Err(e), true) = (result, self.db.is_some()) {
+            eprintln!("Failed to save the timer: {e}");
         }
     }
 
@@ -104,12 +130,15 @@ impl TimerService {
         f: impl FnOnce(&mut Engine, i64) -> Option<SessionRecord>,
     ) -> Snapshot {
         let now = now_ms();
-        let (record, snapshot) = {
+        let (slept, record, snapshot) = {
             let mut engine = self.engine.lock().expect("timer engine lock poisoned");
+            let slept = engine.catch_up(now);
             let record = f(&mut engine, now);
-            (record, engine.snapshot(now))
+            (slept, record, engine.snapshot(now))
         };
+        welcome_back(app, slept);
         self.record(app, record);
+        self.save(now);
         let _ = app.emit(STATE_EVENT, &snapshot);
         snapshot
     }
@@ -161,7 +190,7 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) {
             }
         });
 
-    let service: SharedTimer = Arc::new(TimerService::new(db));
+    let service: SharedTimer = Arc::new(TimerService::new(db, now_ms()));
     app.manage(service.clone());
 
     let app = app.clone();
@@ -171,21 +200,64 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) {
         .expect("failed to start timer thread");
 }
 
+/// The timer from the last time the app ran, or None to start fresh.
+fn restore(db: &Db, now: i64) -> Option<Engine> {
+    let (json, saved_at) = db
+        .load_timer()
+        .unwrap_or_else(|e| {
+            eprintln!("Could not read the saved timer: {e}");
+            None
+        })?;
+    let saved: Engine = serde_json::from_str(&json)
+        .map_err(|e| eprintln!("Could not restore the saved timer: {e}"))
+        .ok()?;
+    let (engine, record) = saved.restore(saved_at, now);
+    if let Some(record) = record {
+        if let Err(e) = db.insert_session(&record) {
+            eprintln!("Failed to save session: {e}");
+        }
+    }
+    Some(engine)
+}
+
+/// Saves the timer one last time as the app quits.
+pub fn save_on_exit<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(timer) = app.try_state::<SharedTimer>() {
+        timer.save(now_ms());
+    }
+}
+
+/// Tells the person their focus was paused while the Mac slept.
+fn welcome_back<R: Runtime>(app: &AppHandle<R>, slept_ms: Option<i64>) {
+    if let Some(ms) = slept_ms {
+        let minutes = ms / 60_000;
+        let _ = app.emit(crate::focus::BACK_EVENT, crate::focus::Away { minutes });
+    }
+}
+
 fn run_clock<R: Runtime>(app: AppHandle<R>, service: SharedTimer) {
     let mut last_sent: Option<(i64, bool, engine::Phase)> = None;
     let mut keep_awake = app_nap::Guard::default();
     let mut watch = crate::focus::Watch::default();
+    let mut saved_at = now_ms();
 
     loop {
         let now = now_ms();
-        let (result, snapshot) = {
+        let (slept, result, snapshot) = {
             let mut engine = service.engine.lock().expect("timer engine lock poisoned");
+            let slept = engine.catch_up(now);
             let result = engine.tick(now, &local_hhmm());
-            (result, engine.snapshot(now))
+            (slept, result, engine.snapshot(now))
         };
+        welcome_back(&app, slept);
+        let changed = slept.is_some() || !result.records.is_empty();
 
         for record in result.records {
             service.record(&app, Some(record));
+        }
+        if changed || (snapshot.playing && now - saved_at >= SAVE_EVERY_MS) {
+            service.save(now);
+            saved_at = now;
         }
 
         // Shield, drift check, away detection, meeting warnings and the ring.
@@ -378,7 +450,41 @@ mod app_nap {
 
 #[cfg(test)]
 mod tests {
-    use super::menu_bar_time;
+    use super::engine::Phase;
+    use super::{menu_bar_time, TimerService};
+    use crate::db::Db;
+
+    const T0: i64 = 1_700_000_000_000;
+
+    #[test]
+    fn a_focus_phase_survives_a_restart() {
+        let dir = std::env::temp_dir().join(format!("mp-restore-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("test.db");
+        let _ = std::fs::remove_file(&path);
+        let open = |now| TimerService::new(Some(Db::open(&path).unwrap()), now);
+
+        let first = open(T0);
+        first.with_engine(|e| e.play(T0));
+        first.save(T0 + 10 * 60_000);
+        drop(first);
+
+        let second = open(T0 + 60 * 60_000);
+        let s = second.with_engine(|e| e.snapshot(T0));
+        assert_eq!((s.phase, s.playing), (Phase::StayFocus, false));
+        assert_eq!(s.remaining_ms, 15 * 60_000);
+        drop(second);
+
+        // Left overnight: logged once, however often the app is opened.
+        for _ in 0..2 {
+            let late = open(T0 + 20 * 60 * 60_000);
+            assert_eq!(late.with_engine(|e| e.snapshot(T0)).remaining_ms, 25 * 60_000);
+            let rows = late.with_db(|db| db.sessions_since(0)).unwrap();
+            assert_eq!(rows.len(), 1);
+            assert_eq!((rows[0].outcome.as_str(), rows[0].actual_secs), ("reset", 600));
+        }
+        std::fs::remove_dir_all(&dir).ok();
+    }
 
     #[test]
     fn formats_menu_bar_time() {

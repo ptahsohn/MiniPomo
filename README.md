@@ -33,6 +33,7 @@ What could come next, ranked, with the reasoning and sources: [ROADMAP.md](ROADM
 
 - Only the Tauri app is kept. The Electron app and the Windows and Linux builds are removed.
 - The timer runs in the app's Rust side (`app/tauri/src/timer`), so it keeps exact time while every window is hidden.
+- The timer survives quitting, crashes and sleep. An unfinished focus comes back paused with the time it had left, and time asleep isn't counted as focus.
 - Every focus and break phase is saved to a local SQLite database (`minipomo.db` in the app's data folder). On first launch, MiniPomo copies over history from the older Pomodoro Lovers build if it finds one.
 - The app id is `com.ptahsohn.minipomo`. The Pomatez auto-updater feed is turned off.
 
