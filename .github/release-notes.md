@@ -8,6 +8,7 @@ MiniPomo is a small Pomodoro timer that lives in your Mac's menu bar. It is buil
 - **Customizable keyboard shortcuts**.
 - **Focus helpers**: distraction shield, drift nudges, away-from-desk pause, session intention and rating, smart session length, calendar warnings, an on-device coach (Apple Intelligence) and soundscapes.
 - **Double-click install**: open the `.dmg` and double-click MiniPomo. It copies itself to Applications and opens, and updates an older copy the same way.
+- **Focus time that adds up**: focus pauses when the Mac sleeps instead of counting it as done, and an unfinished focus comes back paused after quitting or a crash. A daily special break now starts every day.
 - **Paper look**: a new icon, palette and type.
 
 ## Install

@@ -49,6 +49,12 @@ fn should_copy(this_version: &str, installed: bool, installed_version: Option<&s
     }
 }
 
+/// Whether this version saves a running timer when it quits, so that it can be
+/// picked up again. Versions before 1.12.0 lose it.
+fn keeps_timer_on_quit(version: Option<&str>) -> bool {
+    version.is_some_and(|version| compare_versions(version, "1.12.0") != Ordering::Less)
+}
+
 /// Puts `source` in `dir` as MiniPomo.app. The new copy is completed next to the
 /// old one before they are swapped, so a failed copy leaves the old app alone.
 fn place(
@@ -165,7 +171,7 @@ mod mac {
                 return open(&dest, running.is_empty());
             }
             if !running.is_empty() {
-                if !confirm_update() {
+                if !confirm_update(version.as_deref()) {
                     return Ok(());
                 }
                 quit(&running)?;
@@ -267,10 +273,15 @@ mod mac {
         Ok(())
     }
 
-    fn confirm_update() -> bool {
+    fn confirm_update(running_version: Option<&str>) -> bool {
+        let timer = if keeps_timer_on_quit(running_version) {
+            "A focus that is running now will be paused, ready to continue."
+        } else {
+            "A timer that is running now will be lost."
+        };
         alert(
             &format!("Update MiniPomo to {THIS_VERSION}?"),
-            "MiniPomo is open and will quit to update. A timer that is running now will be lost.",
+            &format!("MiniPomo is open and will quit to update. {timer}"),
             &["Update", "Cancel"],
         )
     }
@@ -354,6 +365,14 @@ mod tests {
         assert!(should_copy("1.12.0", true, None));
         assert!(!should_copy("1.12.0", true, Some("1.12.0")));
         assert!(!should_copy("1.12.0", true, Some("1.13.0")));
+    }
+
+    #[test]
+    fn only_old_versions_lose_a_running_timer() {
+        assert!(!keeps_timer_on_quit(None));
+        assert!(!keeps_timer_on_quit(Some("1.11.1")));
+        assert!(keeps_timer_on_quit(Some("1.12.0")));
+        assert!(keeps_timer_on_quit(Some("1.13.0")));
     }
 
     #[test]
