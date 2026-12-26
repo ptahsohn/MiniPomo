@@ -1,6 +1,6 @@
 # MiniPomo roadmap
 
-Where MiniPomo could go next: 5 foundations and 24 ideas, ranked. Nothing here is a promise or has a date.
+Where MiniPomo could go next: 5 foundations, one of them shipped, and 24 ideas, ranked. Nothing here is a promise or has a date.
 
 Most timers count minutes. The aim here is a timer that understands your attention, learns what works for you, and keeps all of it on your Mac.
 
@@ -15,18 +15,17 @@ An idea belongs in MiniPomo if it passes all four:
 
 The ranking weighs usefulness, how few other timers do it, how much of it the code already supports, and size. It is a judgement, not a measurement. Sizes are relative: **S** is one contained change, **M** touches several parts of the app, **L** needs a prototype first.
 
-## The first eight
+## The first seven
 
-| Order | Item                                                          | Size | Why now                                                                     |
-| ----- | ------------------------------------------------------------- | ---- | --------------------------------------------------------------------------- |
-| 1     | [F1 Survive quit and sleep](#f1-survive-quit-and-sleep)       | M    | Every smart feature learns from the session log, so the log has to be right |
-| 2     | [1 Resume card](#1-resume-card)                               | S    | Best evidence for the least work                                            |
-| 3     | [2 Thought parking](#2-thought-parking)                       | S    | Useful many times a day                                                     |
-| 4     | [F2 Link sessions to tasks](#f2-link-sessions-to-tasks)       | M    | Unlocks 6, 10 and 13                                                        |
-| 5     | [3 Flow guard](#3-flow-guard)                                 | M    | Stops the bell from breaking your flow                                      |
-| 6     | [4 Rhythm lab](#4-rhythm-lab)                                 | M    | The most original idea here                                                 |
-| 7     | [F3 One way in for other apps](#f3-one-way-in-for-other-apps) | M    | Unlocks 17, 18 and 19                                                       |
-| 8     | [5 Live Activity](#5-live-activity)                           | M    | New in macOS 27.3, so few Mac timers will have it yet                       |
+| Order | Item                                                          | Size | Why now                                               |
+| ----- | ------------------------------------------------------------- | ---- | ----------------------------------------------------- |
+| 1     | [1 Resume card](#1-resume-card)                               | S    | Best evidence for the least work                      |
+| 2     | [2 Thought parking](#2-thought-parking)                       | S    | Useful many times a day                               |
+| 3     | [F2 Link sessions to tasks](#f2-link-sessions-to-tasks)       | M    | Unlocks 6, 10 and 13                                  |
+| 4     | [3 Flow guard](#3-flow-guard)                                 | M    | Stops the bell from breaking your flow                |
+| 5     | [4 Rhythm lab](#4-rhythm-lab)                                 | M    | The most original idea here                           |
+| 6     | [F3 One way in for other apps](#f3-one-way-in-for-other-apps) | M    | Unlocks 17, 18 and 19                                 |
+| 7     | [5 Live Activity](#5-live-activity)                           | M    | New in macOS 27.3, so few Mac timers will have it yet |
 
 ## Foundations
 
@@ -34,7 +33,7 @@ Not futuristic, but the ideas below stand on them.
 
 ### F1 Survive quit and sleep
 
-**Built, waiting for the next release.** Focus pauses when the Mac sleeps, and sleep isn't counted as focus. After quitting or a crash, an unfinished focus comes back paused with the time it had left. If more than four hours have passed, it is logged with the minutes you did and the timer starts fresh.
+**Shipped in 1.12.0.** Focus pauses when the Mac sleeps, and sleep isn't counted as focus. After quitting or a crash, an unfinished focus comes back paused with the time it had left. If more than four hours have passed, it is logged with the minutes you did and the timer starts fresh.
 
 ### F2 Link sessions to tasks
 
