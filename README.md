@@ -29,6 +29,8 @@ Added in MiniPomo:
 
 Download the `.dmg` from the [latest release](https://github.com/ptahsohn/MiniPomo/releases/latest), open it and double-click MiniPomo. It copies itself to Applications and opens. The app isn't notarized, so the first time macOS blocks it: click **Done**, then **Open Anyway** in System Settings › Privacy & Security.
 
+From 1.13.0 on, MiniPomo updates itself: it checks GitHub once a day and asks before it downloads or restarts.
+
 ## Roadmap
 
 What could come next, ranked, with the reasoning and sources: [ROADMAP.md](ROADMAP.md).
@@ -39,7 +41,7 @@ What could come next, ranked, with the reasoning and sources: [ROADMAP.md](ROADM
 - The timer runs in the app's Rust side (`app/tauri/src/timer`), so it keeps exact time while every window is hidden.
 - The timer survives quitting, crashes and sleep. An unfinished focus comes back paused with the time it had left, and time asleep isn't counted as focus.
 - Every focus and break phase is saved to a local SQLite database (`minipomo.db` in the app's data folder). On first launch, MiniPomo copies over history from the older Pomodoro Lovers build if it finds one.
-- The app id is `com.ptahsohn.minipomo`. The Pomatez auto-updater feed is turned off.
+- The app id is `com.ptahsohn.minipomo`. It updates itself from this repository's releases, not from Pomatez's.
 
 ## Develop on a Mac
 
@@ -52,9 +54,16 @@ yarn test           # Rust and UI tests
 yarn build:mac      # build the .app and .dmg in app/tauri/target/release/bundle
 ```
 
+## Release
+
+1. Set the new version in `package.json`, `app/renderer/package.json` and `app/tauri/tauri.conf.json`, and describe it under "What's new in" in `.github/release-notes.md`.
+2. Push a tag such as `v1.13.0`. The release workflow builds the app, signs the in-app update and publishes both.
+
+In-app updates are signed with a private key kept in the repository's `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Keep a backup: without it, installed copies can't be updated from inside the app.
+
 ## Privacy
 
-Your sessions, tasks and calendar events stay on your Mac. There is no account and no analytics, and the coach uses the language model built into macOS.
+Your sessions, tasks and calendar events stay on your Mac. The only thing MiniPomo contacts by itself is GitHub, once a day, to look for a new version; you can turn that off in Settings. There is no account and no analytics, and the coach uses the language model built into macOS.
 
 ## License
 

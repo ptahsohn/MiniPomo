@@ -80,6 +80,13 @@ const settingsSlice = createSlice({
       state.ignoreUpdate = action.payload;
     },
 
+    setAutoCheckUpdates(
+      state,
+      action: SettingsPayload<"autoCheckUpdates">
+    ) {
+      state.autoCheckUpdates = action.payload;
+    },
+
     setAlwaysOnTop(state, action: SettingsPayload<"alwaysOnTop">) {
       state.alwaysOnTop = action.payload;
     },
@@ -189,6 +196,7 @@ export const {
   setGlobalShortcut,
   setFocusPrefs,
   setAlwaysOnTop,
+  setAutoCheckUpdates,
   setAutoStartWorkTime,
   setCloseToTray,
   setEnableCompactMode,

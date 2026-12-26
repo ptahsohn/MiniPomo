@@ -1,7 +1,11 @@
 name: Release
 
 # Push a tag like v1.11.0 to build the Mac app and publish it as a GitHub
-# Release with the .dmg attached. The app is not signed or notarized.
+# Release with the .dmg attached. The app is ad-hoc signed, not notarized.
+# Installed copies update themselves from latest.json and the .app.tar.gz, which
+# are signed with the key in the TAURI_SIGNING_PRIVATE_KEY secret. Its public half
+# is in app/tauri/tauri.conf.json: change one without the other and installed
+# copies refuse every update.
 on:
   push:
     tags:
@@ -15,6 +19,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Check the version and the release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p 'require("./app/tauri/tauri.conf.json").version')
+          [ "v$version" = "$TAG" ] || { echo "The tag is $TAG but the app is $version."; exit 1; }
+          grep -qF "What's new in $version" .github/release-notes.md || { echo "release-notes.md doesn't say what's new in $version."; exit 1; }
       - name: Use Node.js 24.x
         uses: actions/setup-node@v6
         with:
@@ -38,11 +49,20 @@ jobs:
           APP=app/tauri/target/release/bundle/macos/MiniPomo.app
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign -dv "$APP" 2>&1 | grep -E "Signature=adhoc|Authority="
+      - name: Pack the in-app update
+        env:
+          TAG: ${{ github.ref_name }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          ./app/tauri/updater/pack.sh app/tauri/target/release/bundle/macos/MiniPomo.app update \
+            "https://github.com/${{ github.repository }}/releases/download/$TAG"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" app/tauri/target/release/bundle/dmg/*.dmg \
+            update/*.app.tar.gz update/latest.json \
             --title "MiniPomo ${TAG#v}" \
             --notes-file .github/release-notes.md

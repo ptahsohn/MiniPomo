@@ -3,7 +3,7 @@ name = "minipomo"
 # In the current version of release please, unless the toml file is in the root of the project it cannot be updated.
 # https://github.com/googleapis/release-please/issues/1724
 # util/cargo-version-updater.js will run to keep this value up to date before rust builds.
-version = "1.12.0"
+version = "1.13.0"
 description = "Pomodoro timer for the Mac, based on Pomatez."
 authors = ["Roldan Montilla Jr", "MiniPomo contributors"]
 license = "MIT"
@@ -23,9 +23,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
-url = "2"
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
-reqwest = { version = "0.12", features = ["json"] }
 tauri-plugin-autostart = "2"
 base64 = "0.22"
 tauri-plugin-notification = "2"
@@ -53,3 +51,5 @@ default = ["custom-protocol"]
 # this feature is used for production builds where `frontendDist` points to the filesystem
 # DO NOT remove this
 custom-protocol = ["tauri/custom-protocol"]
+# makes the app update itself unasked, for dmg/update-test.sh; never used in a release
+update-test = []

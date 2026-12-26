@@ -81,7 +81,10 @@ export const selectPersisted = (
   tasks: state.tasks.present,
 });
 
-if (!getFromStorage("state")) {
+/** Whether the app has never been opened on this Mac before. */
+export const isFirstRun = !getFromStorage("state");
+
+if (isFirstRun) {
   saveToStorage("state", selectPersisted(store.getState()));
 }
 

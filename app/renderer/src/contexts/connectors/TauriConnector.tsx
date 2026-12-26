@@ -1,9 +1,8 @@
 import React, { useCallback, useContext, useEffect } from "react";
 import { ConnnectorContext } from "../ConnnectorContext";
-import { useAppDispatch, useAppSelector } from "hooks/storeHooks";
+import { useAppSelector } from "hooks/storeHooks";
 import { CounterContext } from "../CounterContext";
 import {
-  CHECK_FOR_UPDATES,
   SET_ALWAYS_ON_TOP,
   CLOSE_WINDOW,
   SET_COMPACT_MODE,
@@ -12,7 +11,6 @@ import {
   SET_NATIVE_TITLEBAR,
   SHOW_WINDOW,
   SET_UI_THEME,
-  UPDATE_AVAILABLE,
 } from "@minipomo/shareables";
 import {
   enable,
@@ -20,9 +18,8 @@ import {
   isEnabled,
 } from "@tauri-apps/plugin-autostart";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-shell";
-import { setUpdateBody, setUpdateVersion } from "../../store/update";
+import { updates, useUpdateState } from "updates/api";
 import { applyGlobalShortcuts } from "shortcuts/sync";
 import { useFocusHelpers } from "focus/useFocusHelpers";
 
@@ -35,8 +32,6 @@ export const TauriInvokeConnector = {
 };
 
 export const TauriConnectorProvider: React.FC = ({ children }) => {
-  const dispatch = useAppDispatch();
-
   const settings = useAppSelector((state) => state.settings);
 
   useFocusHelpers();
@@ -177,30 +172,11 @@ export const TauriConnectorProvider: React.FC = ({ children }) => {
     });
   }, [send, settings.useNativeTitlebar]);
 
-  // Workaround to make sure it only calls once on mount
-  const checkUpdate = useCallback(() => {
-    send(CHECK_FOR_UPDATES, {
-      ignoreVersion: settings.ignoreUpdate || "",
-    });
-  }, [send, settings.ignoreUpdate]);
+  useUpdateState();
 
   useEffect(() => {
-    checkUpdate();
-  }, [checkUpdate]);
-
-  useEffect(() => {
-    const unlisten = listen<{ body: string; version: string }>(
-      UPDATE_AVAILABLE,
-      (updateInfo) => {
-        console.log("Update Info", updateInfo.payload);
-        dispatch(setUpdateVersion(updateInfo?.payload?.version));
-        dispatch(setUpdateBody(updateInfo?.payload?.body));
-      }
-    );
-    return () => {
-      unlisten.then((f) => f());
-    };
-  }, [dispatch]);
+    updates.setAuto(settings.autoCheckUpdates);
+  }, [settings.autoCheckUpdates]);
 
   return (
     <ConnnectorContext.Provider
