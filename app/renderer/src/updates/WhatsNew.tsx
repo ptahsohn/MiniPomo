@@ -16,7 +16,7 @@ import {
   rememberVersion,
   whatsNew,
   type WhatsNew as Versions,
-} from "./whatsNew";
+} from "./versions";
 import WhatsNewArt from "./WhatsNewArt";
 
 /** Shows itself once after each update, over the main window. */

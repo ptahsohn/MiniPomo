@@ -1,5 +1,5 @@
 import { hasNews, percent, type UpdateState } from "updates/api";
-import { isNewer, whatsNew } from "updates/whatsNew";
+import { isNewer, whatsNew } from "updates/versions";
 import { en } from "i18n/translations/en";
 import { es } from "i18n/translations/es";
 import { ja } from "i18n/translations/ja";
