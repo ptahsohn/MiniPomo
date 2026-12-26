@@ -104,10 +104,11 @@ pub fn restore_icon<R: Runtime>(app: &tauri::AppHandle<R>) {
     }
 }
 
-/// Shows the time left next to the icon, or nothing when `text` is None.
-pub fn set_tray_title<R: Runtime>(app: &tauri::AppHandle<R>, text: Option<&str>) {
+/// Shows `text` next to the icon; "" shows nothing. On macOS the tray-icon crate
+/// ignores a `None` title and leaves the old text up, so never pass it one.
+pub fn set_tray_title<R: Runtime>(app: &tauri::AppHandle<R>, text: &str) {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
-        let _ = tray.set_title(text);
+        let _ = tray.set_title(Some(text));
     }
 }
 
