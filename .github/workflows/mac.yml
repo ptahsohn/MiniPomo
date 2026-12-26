@@ -43,13 +43,13 @@ jobs:
         run: ./app/tauri/dmg/test.sh
       - name: Update from inside the app
         run: ./app/tauri/updater/test.sh
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots
           path: app/tauri/target/dmg-test/*.png
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: minipomo-mac
           path: app/tauri/target/release/bundle/dmg/*.dmg
