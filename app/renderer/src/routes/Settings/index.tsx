@@ -12,19 +12,20 @@ import FocusSection from "./FocusSection";
 import StickySection from "./StickySection";
 import SettingHeader from "./SettingHeader";
 import { useAppSelector } from "hooks/storeHooks";
-import { Updater } from "../../components";
+import { hasNews } from "updates/api";
+import UpdateSection from "./UpdateSection";
 
 export default function Settings() {
   const { t } = useTranslation();
   const alertState = getFromStorage("alert") || null;
 
-  const update = useAppSelector((state) => state.update);
-
   const [alert, setAlert] = useState(alertState);
 
-  return update.updateBody ? (
-    <Updater />
-  ) : (
+  const news = useAppSelector((s) =>
+    hasNews(s.update, s.settings.ignoreUpdate)
+  );
+
+  return (
     <StyledSettings>
       <SettingHeader />
       {alert === null && (
@@ -37,10 +38,13 @@ export default function Settings() {
           }}
         />
       )}
+      {/* A new version comes first, so the dot on the tab leads to it. */}
+      {news && <UpdateSection />}
       <LanguageSection />
       <FeatureSection />
       <FocusSection />
       <ShortcutSection />
+      {!news && <UpdateSection />}
       <HelpSection />
       <StickySection />
     </StyledSettings>

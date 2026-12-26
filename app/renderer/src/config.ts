@@ -3,6 +3,7 @@ import { TaskList, Config, Timer, Settings, Stats } from "routes";
 import { ConfigSliderProps } from "routes";
 import { AppStateTypes } from "./store";
 import { DefaultRootState } from "react-redux";
+import { hasNews } from "./updates/api";
 
 export const APP_NAME = "MiniPomo";
 
@@ -56,7 +57,8 @@ export const routes: (state?: AppStateTypes) => NavItemTypes[] = (
     exact: true,
     path: "/settings",
     component: Settings,
-    notify: !!state?.update?.updateBody,
+    notify:
+      !!state && hasNews(state.update, state.settings.ignoreUpdate),
   },
 ];
 

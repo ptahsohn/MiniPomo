@@ -1,5 +1,13 @@
 MiniPomo is a small Pomodoro timer that lives in your Mac's menu bar. It is built on [Pomatez](https://github.com/zidoro/pomatez) by Roldan Montilla Jr (MIT).
 
+## What's new in 1.13.0
+
+- **Updates inside the app**: MiniPomo looks for a new version once a day and tells you in the menu bar panel. You choose when to download it and when to restart. You can also check, skip a version or turn this off in Settings › Updates.
+- **What's new**: after an update, MiniPomo shows which version you're on, with a link to these notes.
+- **Fixed**: the menu bar no longer keeps showing an old time while the timer is paused. It shows only the icon, and the right time when you continue.
+
+Coming from 1.12.0 or older? Install this version from the `.dmg` once. After that, updates come through the app.
+
 ## What's in it
 
 - **Menu bar panel**: click the icon for the timer and your tasks. A progress ring shows on the icon while a session runs.

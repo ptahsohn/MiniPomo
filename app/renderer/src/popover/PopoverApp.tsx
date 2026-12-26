@@ -27,12 +27,16 @@ import { ratings, useFocusSession } from "focus/session";
 import { coach } from "focus/coach";
 import type { Soundscape } from "store/settings/types";
 import { buildReport, formatMinutes, startOfDay } from "stats/report";
-import { padNum } from "utils";
+import { formatClock } from "utils";
+import { useUpdateState } from "updates/api";
+import UpdateStrip from "updates/UpdateStrip";
 import logo from "assets/logos/logo-dark.png";
 import "./popover.css";
 
 /** The menu bar panel. Runs in its own window (see app/tauri/src/popover.rs). */
 export default function PopoverApp() {
+  useUpdateState();
+
   // Scopes popover.css's transparent page background to this window only.
   useEffect(() => {
     document.documentElement.classList.add("pl-popover");
@@ -69,6 +73,7 @@ export default function PopoverApp() {
     <CounterProvider mirror>
       <div className="pl-panel" ref={panelRef}>
         <Header />
+        <UpdateStrip />
         <TimerSection />
         <FocusSession />
         <TasksSection />
@@ -113,16 +118,6 @@ const phaseClass: Record<TimerStatus, string> = {
 
 const openMain = (route?: string) =>
   invoke("open_main_window", { route }).catch(console.error);
-
-function formatTime(seconds: number) {
-  const s = Math.max(0, seconds);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  return h > 0
-    ? `${h}:${padNum(m)}:${padNum(sec)}`
-    : `${padNum(m)}:${padNum(sec)}`;
-}
 
 function Header() {
   const { t } = useTranslation();
@@ -176,7 +171,7 @@ function TimerSection() {
       className={`pl-card pl-timer ${phaseClass[timer.timerType]}`}
     >
       <div className="pl-time" aria-live="polite">
-        {formatTime(count)}
+        {formatClock(count)}
       </div>
       <div className="pl-progress">
         <div

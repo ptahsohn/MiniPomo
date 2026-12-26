@@ -9,6 +9,7 @@ import { Layout, Preloader } from "components";
 import { compactRoutes, routes } from "config";
 import { useLanguageSync } from "hooks";
 import { useAppSelector } from "hooks/storeHooks";
+import WhatsNew from "updates/WhatsNew";
 
 export default function App() {
   const settings = useAppSelector((state) => state.settings);
@@ -49,6 +50,7 @@ export default function App() {
       <CounterProvider>
         <ConnectorProvider>
           <Router>
+            <WhatsNew />
             <Layout>
               <Suspense fallback={<Preloader />}>
                 <Switch>

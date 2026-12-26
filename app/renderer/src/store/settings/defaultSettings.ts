@@ -36,6 +36,7 @@ export const defaultSettings: Readonly<SettingTypes> = Object.freeze({
   alwaysOnTop: false,
   compactMode: false,
   ignoreUpdate: "",
+  autoCheckUpdates: true,
   enableFullscreenBreak: false,
   enableStrictMode: false,
   enableDarkTheme: isPreferredDark(),

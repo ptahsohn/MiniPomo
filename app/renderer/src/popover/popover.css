@@ -403,3 +403,41 @@ html.pl-popover #app {
 .pl-rate-buttons button:hover {
   background: var(--card) !important;
 }
+
+.pl-update {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pl-update-text {
+  min-width: 0;
+}
+
+.pl-update-title {
+  font-weight: 500;
+}
+
+.pl-update-fill {
+  background: var(--accent);
+}
+
+.pl-panel .pl-button {
+  flex: none;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pl-panel .pl-button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pl-panel .pl-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

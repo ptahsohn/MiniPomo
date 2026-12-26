@@ -34,8 +34,6 @@ pub fn run() {
 
     let context = tauri::generate_context!();
 
-    let updater_enabled = context.config().plugins.0.contains_key("updater");
-
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_autostart::init(
@@ -47,9 +45,7 @@ pub fn run() {
 
     #[cfg(desktop)]
     {
-        if updater_enabled {
-            builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
-        }
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
 
     let app = builder
@@ -71,6 +67,7 @@ pub fn run() {
 
             #[cfg(desktop)]
             {
+                updater::setup(app.handle());
                 app.setup_global_shortcuts();
                 app.set_minipomo_system_tray();
             }

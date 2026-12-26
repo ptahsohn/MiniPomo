@@ -41,10 +41,12 @@ jobs:
           codesign -dv "$APP" 2>&1 | grep -E "Signature=adhoc|Authority="
       - name: Install from the .dmg
         run: ./app/tauri/dmg/test.sh
+      - name: Update from inside the app
+        run: ./app/tauri/updater/test.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: installer-screenshots
+          name: screenshots
           path: app/tauri/target/dmg-test/*.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v6

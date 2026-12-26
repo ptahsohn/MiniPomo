@@ -23,7 +23,6 @@
     "global-shortcut:default",
     "notification:default",
     "shell:default",
-    "shell:allow-open",
-    "updater:default"
+    "shell:allow-open"
   ]
 }

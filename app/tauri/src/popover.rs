@@ -16,7 +16,7 @@ pub const MAIN_LABEL: &str = "main";
 
 const WIDTH: f64 = 340.0;
 /// The tallest the panel gets; it shrinks to fit its content.
-const HEIGHT: f64 = 640.0;
+const HEIGHT: f64 = 790.0;
 /// Gap between the menu bar and the top of the panel, in logical pixels.
 const GAP: f64 = 6.0;
 

@@ -1,7 +1,9 @@
 import { PayloadAction } from "@reduxjs/toolkit";
 
 export type SettingTypes = {
+  /** A version the person chose to skip, or "". */
   ignoreUpdate: string;
+  autoCheckUpdates: boolean;
   alwaysOnTop: boolean;
   compactMode: boolean;
   enableFullscreenBreak: boolean;
