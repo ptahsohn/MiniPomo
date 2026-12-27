@@ -83,8 +83,11 @@ wait_for "hides again" window_is none
 
 echo "== A break over another app in full screen"
 open -a TextEdit "$PWD/../../LICENSE"
-sleep 3
-osascript -e 'tell application "System Events" to tell process "TextEdit" to set value of attribute "AXFullScreen" of window 1 to true'
+text_edit_full_screen() {
+  osascript -e 'tell application "System Events" to tell process "TextEdit" to set value of attribute "AXFullScreen" of window 1 to true' 2>/dev/null
+}
+# Its window can take a while to open on a busy Mac.
+wait_for "TextEdit goes full screen" text_edit_full_screen
 sleep 3
 skip_phase
 wait_for "covers the screen" window_is covers
