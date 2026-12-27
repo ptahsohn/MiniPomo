@@ -76,7 +76,11 @@ const CounterProvider: React.FC<ProviderProps> = ({
 
   const [count, setCount] = useState(config.stayFocus * 60);
   const [duration, setDuration] = useState(config.stayFocus * 60);
-  const [shouldFullscreen, setShouldFullscreen] = useState(false);
+  // Matches when the Rust side covers the screen (break_screen.rs).
+  const shouldFullscreen =
+    settings.enableFullscreenBreak &&
+    timer.playing &&
+    timer.timerType !== TimerStatus.STAY_FOCUS;
 
   // Which "seconds left" warnings were already given in this phase.
   const warned = useRef({ sixty: false, thirty: false });
@@ -231,12 +235,6 @@ const CounterProvider: React.FC<ProviderProps> = ({
     allowSleeping,
     mirror,
   ]);
-
-  useEffect(() => {
-    if (settings.enableFullscreenBreak) {
-      setShouldFullscreen(timer.timerType !== TimerStatus.STAY_FOCUS);
-    }
-  }, [settings.enableFullscreenBreak, timer.timerType]);
 
   const resetTimerAction = useCallback(() => {
     if (hasEngine()) {

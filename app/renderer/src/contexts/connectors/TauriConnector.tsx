@@ -1,7 +1,6 @@
-import React, { useCallback, useContext, useEffect } from "react";
+import React, { useCallback, useEffect } from "react";
 import { ConnnectorContext } from "../ConnnectorContext";
 import { useAppSelector } from "hooks/storeHooks";
-import { CounterContext } from "../CounterContext";
 import {
   SET_ALWAYS_ON_TOP,
   CLOSE_WINDOW,
@@ -115,8 +114,6 @@ export const TauriConnectorProvider: React.FC = ({ children }) => {
 
   const timer = useAppSelector((state) => state.timer);
 
-  const { shouldFullscreen } = useContext(CounterContext);
-
   const onMinimizeCallback = useCallback(() => {
     send(MINIMIZE_WINDOW, {
       minimizeToTray: settings.minimizeToTray,
@@ -148,11 +145,12 @@ export const TauriConnectorProvider: React.FC = ({ children }) => {
   }, [send, settings.alwaysOnTop]);
 
   useEffect(() => {
+    // The Rust side covers the screen when a break starts; this page may be
+    // hidden and suspended by then.
     send(SET_FULLSCREEN_BREAK, {
-      shouldFullscreen,
-      alwaysOnTop: settings.alwaysOnTop,
+      enabled: settings.enableFullscreenBreak,
     });
-  }, [send, settings.alwaysOnTop, shouldFullscreen]);
+  }, [send, settings.enableFullscreenBreak]);
 
   useEffect(() => {
     send(SET_COMPACT_MODE, {

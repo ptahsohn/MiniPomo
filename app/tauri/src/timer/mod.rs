@@ -239,6 +239,7 @@ fn run_clock<R: Runtime>(app: AppHandle<R>, service: SharedTimer) {
     let mut last_sent: Option<(i64, bool, engine::Phase)> = None;
     let mut keep_awake = app_nap::Guard::default();
     let mut watch = crate::focus::Watch::default();
+    let mut break_screen = crate::break_screen::BreakScreen::default();
     let mut saved_at = now_ms();
 
     loop {
@@ -262,6 +263,7 @@ fn run_clock<R: Runtime>(app: AppHandle<R>, service: SharedTimer) {
 
         // Shield, drift check, away detection, meeting warnings and the ring.
         watch.tick(&app, &service, &snapshot, now);
+        break_screen.tick(&app, &snapshot);
 
         // Keep macOS from napping the app while a phase is running, so the
         // end of a phase is noticed on time even with every window hidden.
