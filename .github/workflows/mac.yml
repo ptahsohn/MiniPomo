@@ -39,6 +39,8 @@ jobs:
           APP=app/tauri/target/release/bundle/macos/MiniPomo.app
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign -dv "$APP" 2>&1 | grep -E "Signature=adhoc|Authority="
+      - name: Full screen break
+        run: ./app/tauri/break-test/test.sh
       - name: Install from the .dmg
         run: ./app/tauri/dmg/test.sh
       - name: Update from inside the app
